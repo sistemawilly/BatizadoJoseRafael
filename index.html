@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Meu Santo Batizado — Convite Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#14304b;--deep:#1f4468;--sky:#91B8D1;--mist:#DCEAF3;--paper:#F7FAFC;
+  --gold:#8FB3CF;--gold-l:#EAF3F9;--ink:#2d4254;
+  --foil:linear-gradient(120deg,#7ba6c6 0%,#e6f1f8 35%,#a9c8de 58%,#ffffff 80%,#86adca 100%);
+  --ease:cubic-bezier(.22,.61,.36,1);--r:20px;
+  --shadow:0 20px 50px rgba(20,48,75,.16);
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100dvh;overflow-x:hidden;background:var(--navy);color:var(--ink);font-family:var(--sans);font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1}
+
+/* arco de vitral */
+.arch{border-radius:var(--r);overflow:hidden;border:2px solid var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.arch>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+
+/* divisor */
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--gold);font-size:1.1rem}
+.orn::before,.orn::after{content:"";width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{transform:scaleX(-1)}
+
+/* ===== abertura ===== */
+#intro-screen{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-end;justify-content:center;padding:20px 20px max(28px,env(safe-area-inset-bottom));overflow:hidden;
+  background:radial-gradient(circle at 50% 0%,rgba(234,243,249,.2),transparent 55%),radial-gradient(circle at 85% 90%,rgba(145,184,209,.2),transparent 50%),linear-gradient(165deg,var(--navy),var(--deep) 60%,#0e2338);
+  transition:opacity .8s var(--ease),visibility .8s}
+#intro-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#particles-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gold-particle{position:absolute;bottom:-20px;border-radius:50%;background:radial-gradient(circle,var(--gold-l),var(--gold) 70%,transparent);box-shadow:0 0 8px rgba(234,243,249,.8);animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}100%{transform:translateY(-110vh) translateX(24px) scale(1.1);opacity:0}}
+.intro-content{position:relative;z-index:2;max-width:480px;width:100%;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.intro-content.leaving{opacity:0;transform:scale(.92);pointer-events:none}
+.intro-banner{position:absolute;top:0;left:0;width:100%;height:64dvh}
+.intro-banner img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.intro-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,48,75,.1) 0%,rgba(20,48,75,.2) 40%,var(--navy) 98%)}
+.intro-kicker{font-family:var(--serif);font-style:italic;font-size:clamp(1.25rem,4vw,1.5rem);color:var(--gold-l)}
+.intro-name{font-size:clamp(3rem,13vw,4.8rem);font-weight:600;letter-spacing:.02em}
+.intro-phrase{max-width:340px;color:var(--mist);font-size:1rem}
+.btn-open{position:relative;margin-top:10px;padding:15px 38px;border:1px solid var(--gold-l);border-radius:999px;background:var(--foil);color:var(--navy);font-weight:600;font-size:1.02rem;letter-spacing:.04em;cursor:pointer;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.35);transition:transform .3s var(--ease)}
+.btn-open:hover{transform:translateY(-2px)}
+.btn-open::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-22deg);animation:sheen 3.4s var(--ease) infinite}
+@keyframes sheen{0%{left:-120%}55%,100%{left:150%}}
+
+/* ===== cartão 3D ===== */
+#card-stage{position:fixed;inset:0;z-index:850;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,var(--deep),#0e2338 75%);perspective:1800px}
+#card-stage.active{display:flex}
+#card-stage.out{opacity:0;transition:opacity 1.4s ease .2s}
+.twin-card{position:relative;width:min(88vw,420px);aspect-ratio:3/4.2;max-height:82dvh;transform-style:preserve-3d;opacity:.4;transform:scale(.9);transition:opacity 1.4s var(--ease),transform 1.4s var(--ease)}
+.twin-card.visible{opacity:1;transform:none}
+.twin-card.visible.zoom{transform:scale(2.6);transition:transform 2s cubic-bezier(.5,0,.2,1)}
+.card-interior{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(143,179,207,.2),0 24px 50px rgba(0,0,0,.4);z-index:1;background:linear-gradient(165deg,#fff,var(--mist))}
+.card-interior::before{content:"";position:absolute;inset:12px;border:1px solid rgba(143,179,207,.7);border-radius:12px}
+.card-text{position:absolute;inset:0;z-index:2;text-align:center;padding:28px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.card-text h2{font-size:clamp(2.4rem,9vw,3.2rem);color:var(--navy)}
+.card-text p{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--deep);max-width:260px}
+.card-doors{position:absolute;inset:0;display:flex;z-index:3;pointer-events:none;transform-style:preserve-3d}
+.door{width:50%;height:100%;position:relative;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 8px),linear-gradient(180deg,var(--deep),var(--navy));border:2px solid var(--gold);backface-visibility:hidden;transition:transform 1.4s var(--ease);overflow:hidden}
+.door.left{border-radius:var(--r) 0 0 var(--r);transform-origin:left center}
+.door.right{border-radius:0 var(--r) var(--r) 0;transform-origin:right center}
+.door-motif{position:absolute;top:50%;transform:translateY(-50%);color:var(--gold-l);opacity:.7;font-size:1.6rem}
+.door.left .door-motif{right:14px}.door.right .door-motif{left:14px}
+.ribbon-band{position:absolute;top:50%;left:0;width:100%;height:34px;transform:translateY(-50%);z-index:5;display:flex;pointer-events:none}
+.ribbon-half{width:50%;background:linear-gradient(180deg,#f3f9fd,var(--mist) 52%,var(--sky));box-shadow:0 6px 14px rgba(10,22,36,.25);transition:transform 1.1s cubic-bezier(.65,0,.35,1)}
+.ribbon-half.left{transform-origin:left center}
+.ribbon-half.right{transform-origin:right center}
+.ribbon-half.slide-out{transform:scaleX(0)}
+.ribbon-bow{position:absolute;top:50%;left:50%;z-index:6;width:132px;height:84px;transform:translate(-50%,-50%);pointer-events:none;transition:transform 1.2s cubic-bezier(.4,0,.2,1),opacity 1s ease .15s}
+.ribbon-bow svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 16px rgba(10,22,36,.35))}
+.ribbon-bow.untie{opacity:0;transform:translate(-50%,-210%) rotate(-16deg) scale(.7)}
+.spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(234,243,249,.95);z-index:7;pointer-events:none}
+.card-doors.open .door.left{transform:rotateY(-122deg)}
+.card-doors.open .door.right{transform:rotateY(122deg)}
+
+/* ===== música ===== */
+.music-toggle{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:800;width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:rgba(20,48,75,.92);color:var(--gold-l);display:none;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.music-toggle.ready{display:flex}
+.music-toggle.is-playing svg{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.18)}}
+
+/* ===== feed ===== */
+#tiktok-feed{display:none;width:100%;background:var(--paper)}
+#tiktok-feed.active{display:block}
+.slide{width:100%;min-height:100dvh;position:relative;display:flex;flex-direction:column;justify-content:center}
+.tiktok-progress{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:750;display:none;flex-direction:column;gap:7px;padding:8px 5px;border-radius:999px;background:rgba(20,48,75,.4);backdrop-filter:blur(4px)}
+.tiktok-progress.active{display:flex}
+.tiktok-dot{width:7px;height:7px;border-radius:50%;border:none;background:rgba(255,255,255,.6);cursor:pointer;transition:all .3s var(--ease)}
+.tiktok-dot.active{height:22px;border-radius:999px;background:var(--gold)}
+.tiktok-arrows{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:750;display:none;flex-direction:column;gap:8px}
+.tiktok-arrows.active{display:flex}
+.arrow-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:rgba(20,48,75,.92);color:var(--gold-l);cursor:pointer}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.is-visible{opacity:1;transform:none}
+.inner{width:min(960px,100%);margin:0 auto;padding:56px 20px 64px}
+.heading{text-align:center;margin-bottom:28px;display:grid;gap:10px;justify-items:center}
+.heading h2{font-size:clamp(2.2rem,7vw,3.2rem);color:var(--navy)}
+.card{background:#fff;border-radius:var(--r);border:1px solid rgba(143,179,207,.5);box-shadow:var(--shadow);padding:clamp(20px,4vw,38px);position:relative}
+.card::after{content:"";position:absolute;inset:7px;border:1px solid rgba(143,179,207,.28);border-radius:calc(var(--r) - 6px);pointer-events:none}
+
+/* capa */
+.hero{background:var(--navy);color:#fff;align-items:center;justify-content:flex-end;text-align:center;padding:48px 20px 64px;gap:12px;overflow:hidden}
+.hero>*:not(.hero-banner):not(.sparkle){position:relative;z-index:2}
+.hero-banner{position:absolute;inset:0}
+.hero-banner img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.hero-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,48,75,.12) 0%,rgba(20,48,75,.05) 35%,rgba(20,48,75,.78) 72%,var(--navy) 100%)}
+.hero-sub{font-family:var(--serif);font-style:italic;font-size:clamp(1.5rem,5vw,2.1rem);color:var(--gold-l)}
+.hero-name{font-size:clamp(3.2rem,13vw,5.6rem);font-weight:600}
+.hero-date{font-size:1.05rem;letter-spacing:.06em;color:var(--mist)}
+.sparkle{z-index:2;position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold-l);box-shadow:0 0 12px var(--gold);animation:tw 2.8s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.3)}}
+
+/* mensagem */
+.blessing{background:linear-gradient(180deg,var(--paper),var(--mist))}
+.bless-grid{display:grid;gap:28px;align-items:center}
+@media(min-width:720px){.bless-grid{grid-template-columns:.85fr 1.15fr}}
+.bless-photo{width:100%;aspect-ratio:4/5;max-height:440px}
+.bless-text{font-family:var(--serif);font-weight:500;font-size:clamp(1.3rem,3.6vw,1.6rem);line-height:1.55;margin-bottom:16px}
+.verse{padding:14px 18px;border-left:3px solid var(--gold);background:var(--paper);border-radius:0 12px 12px 0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.3rem;color:var(--deep);margin-bottom:16px}
+.parents{font-family:var(--serif);font-weight:700;font-size:1.3rem;color:var(--navy)}
+
+/* contagem */
+.countdown{background:radial-gradient(circle at 50% 20%,rgba(234,243,249,.14),transparent 60%),linear-gradient(160deg,var(--navy),var(--deep));color:#fff}
+.countdown .heading h2{color:var(--gold-l)}
+.date-banner{text-align:center;margin-bottom:24px;padding:16px 20px;border-radius:var(--r);border:1px solid rgba(234,243,249,.55);background:rgba(255,255,255,.05)}
+.weekday{font-size:1.1rem;font-weight:500;letter-spacing:.16em;text-transform:capitalize;color:var(--mist)}
+.full-date{font-family:var(--serif);font-size:clamp(1.8rem,6vw,2.6rem);font-weight:600;margin-top:2px}
+.cd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:600px){.cd-grid{grid-template-columns:repeat(4,1fr);gap:18px}}
+.count-card{background:rgba(14,35,56,.7);border:1px solid rgba(234,243,249,.5);border-radius:var(--r);padding:24px 10px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.count-num{font-family:var(--serif);font-size:clamp(3rem,10vw,4.6rem);font-weight:600;line-height:1;transition:transform .25s var(--ease)}
+.count-num.bump{transform:scale(1.08)}
+.count-label{margin-top:8px;font-size:.95rem;font-weight:500;letter-spacing:.12em;color:var(--mist)}
+.cd-done{text-align:center;font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,5vw,2.6rem);color:var(--gold-l);padding:28px}
+
+/* local */
+.location{background:var(--paper)}
+.loc-card{display:grid;gap:24px;align-items:center}
+@media(min-width:720px){.loc-card{grid-template-columns:1fr 1fr}}
+.church-photo{border-radius:var(--r);overflow:hidden;aspect-ratio:16/11;border:1px solid rgba(143,179,207,.55)}
+.church-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.loc-info{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.loc-info h3{font-size:1.9rem;color:var(--navy)}
+.btn-gold{display:inline-flex;padding:13px 26px;border-radius:999px;border:1px solid var(--gold-l);background:var(--foil);color:var(--navy);font-weight:600;text-decoration:none;cursor:pointer;margin-top:6px;transition:transform .3s var(--ease)}
+.btn-gold:hover{transform:translateY(-2px)}
+
+/* galeria */
+.gallery{background:linear-gradient(180deg,var(--mist),var(--paper))}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:4px 0 8px}
+.track::-webkit-scrollbar{display:none}
+.g-slide{flex:0 0 78%;height:min(62dvh,500px);min-height:340px;scroll-snap-align:center;border-radius:var(--r);overflow:hidden;border:2px solid var(--gold);box-shadow:var(--shadow);cursor:zoom-in;background:var(--navy)}
+@media(min-width:720px){.g-slide{flex:0 0 52%}}
+.g-slide img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .65s var(--ease)}
+.g-slide:hover img{transform:scale(1.04)}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.c-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:var(--navy);color:var(--gold-l);font-size:1.4rem;cursor:pointer}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;border:none;background:rgba(20,48,75,.3);cursor:pointer;transition:all .28s var(--ease)}
+.dot.active{width:24px;border-radius:999px;background:var(--gold)}
+.lightbox{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;background:rgba(10,22,36,.94);padding:16px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(92vw,820px);max-height:80dvh;border-radius:var(--r);border:2px solid var(--gold);object-fit:contain}
+.lb-btn{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:rgba(20,48,75,.9);color:var(--gold-l);font-size:1.25rem;cursor:pointer}
+.lb-prev{left:12px}.lb-next{right:12px}.lb-close{top:16px;right:16px;transform:none}
+
+/* rsvp + pix */
+.rsvp{background:linear-gradient(180deg,#eef6fb,var(--mist))}
+.rsvp .lead{max-width:520px;color:var(--ink)}
+.form{display:grid;gap:16px;position:relative;z-index:1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>span{font-weight:600;color:var(--navy);font-size:.95rem}
+.control{width:100%;padding:13px 15px;border-radius:12px;border:1px solid rgba(143,179,207,.7);background:var(--paper);color:var(--ink);font-size:1rem}
+.control:focus{outline:2px solid var(--gold);background:#fff}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.pill{flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;border:1px solid var(--gold);background:var(--paper);cursor:pointer;font-weight:500;transition:background .25s,box-shadow .25s}
+.pill:has(input:checked){background:var(--gold-l);box-shadow:inset 0 0 0 1px var(--gold)}
+.pill input{accent-color:var(--navy)}
+.btn-wa{width:100%;padding:16px 20px;border-radius:14px;border:1px solid var(--gold-l);background:linear-gradient(135deg,var(--navy),var(--deep));color:var(--gold-l);font-size:1.05rem;font-weight:600;cursor:pointer;transition:transform .3s var(--ease)}
+.btn-wa:hover{transform:translateY(-2px)}
+.status{font-size:.92rem;font-weight:500;color:var(--deep);min-height:20px;text-align:center}
+footer{margin-top:28px;text-align:center;padding:30px 16px;border-radius:var(--r);background:radial-gradient(circle at 50% 0,var(--deep),var(--navy));color:#fff;border:1px solid rgba(143,179,207,.5);display:grid;gap:6px;justify-items:center}
+footer p{font-family:var(--serif);font-style:italic;font-weight:600;font-size:1.8rem}
+footer small{color:var(--mist)}
+
+/* ===== abertura com imagem ===== */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#intro-screen{align-items:center;padding:0;background:var(--navy)}
+.intro-bg{position:absolute;inset:0;overflow:hidden}
+.intro-bg img{width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.9);transform:scale(1.15)}
+#intro-screen .intro-content{position:relative;z-index:2;max-width:none;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:0}
+.intro-art{position:relative;width:min(100vw,calc(100dvh*2/3));aspect-ratio:2/3;box-shadow:0 0 60px rgba(10,30,50,.45)}
+.intro-art>img{display:block;width:100%;height:100%;object-fit:cover}
+#particles-layer{z-index:3}
+.cross-glow{position:absolute;left:50.5%;top:27%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.6),transparent 62%);mix-blend-mode:screen;pointer-events:none;animation:glow 3.2s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.2;transform:translate(-50%,-50%) scale(.88)}to{opacity:.85;transform:translate(-50%,-50%) scale(1.12)}}
+.tap-zone{position:absolute;left:5.5%;top:59%;width:89.5%;height:20.5%;border:0;border-radius:999px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(234,243,249,.6)}50%{transform:scale(1.025);box-shadow:0 0 0 20px rgba(234,243,249,0)}}
+.tap-zone:hover{filter:brightness(1.1)}
+.tap-zone:active{transform:scale(.97)}
+.sheen{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.sheen::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-22deg);animation:sheen 3.2s var(--ease) infinite}
+.hand-ripple{position:absolute;left:21%;top:69.5%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.hand-ripple::before,.hand-ripple::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.9);opacity:0;animation:ripple 2.2s ease-out infinite}
+.hand-ripple::after{animation-delay:1.1s}
+@keyframes ripple{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+
+/* ===== transição contínua ===== */
+.intro-art{transition:transform 2.2s cubic-bezier(.4,0,.2,1),filter 2.2s ease}
+#intro-screen::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.98),rgba(220,234,243,.65) 38%,transparent 72%)}
+#intro-screen.dissolve{opacity:0;pointer-events:none;transition:opacity 1.6s ease .55s}
+#intro-screen.dissolve::after{animation:flash 1.7s ease-out forwards}
+#intro-screen.dissolve .intro-art{transform:scale(1.8);filter:blur(4px) brightness(1.25)}
+#intro-screen.dissolve .tap-zone,#intro-screen.dissolve .hand-ripple::before,#intro-screen.dissolve .hand-ripple::after{animation:none;opacity:0}
+@keyframes flash{0%{opacity:0}38%{opacity:.95}100%{opacity:0}}
+.hero-banner img{animation:settle 3.4s var(--ease) both}
+@keyframes settle{from{transform:scale(1.16)}to{transform:scale(1)}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<audio id="local-audio" loop preload="auto"></audio>
+<button id="music-toggle" class="music-toggle" type="button" aria-label="Tocar ou pausar música">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+</button>
+
+<!-- ABERTURA -->
+<section id="intro-screen" aria-label="Abertura do convite">
+  <div class="intro-bg"><img class="intro-img" alt="" /></div>
+  <div class="intro-content" id="intro-content">
+    <h1 class="sr" id="intro-baby-name"></h1>
+    <div class="intro-art">
+      <img class="intro-img" alt="Convite de batismo" />
+      <span class="cross-glow"></span>
+      <span class="hand-ripple"></span>
+      <button id="btn-open-invite" class="tap-zone" type="button" aria-label="Clique aqui para abrir o convite"><span class="sheen"></span></button>
+    </div>
+  </div>
+  <div id="particles-layer"></div>
+</section>
+
+<!-- CARTÃO 3D -->
+<div id="card-stage" aria-hidden="true">
+  <div class="twin-card" id="twin-card">
+    <div class="card-interior">
+      <div class="card-text">
+        <span style="font-size:2.2rem">&#x1F54A;&#xFE0F;</span>
+        <h2 id="card-baby-name"></h2>
+        <p>Seja bem-vindo a esta celebração de fé, luz e amor.</p>
+      </div>
+    </div>
+    <div class="ribbon-bow" id="ribbon-bow">
+      <svg viewBox="0 0 140 90" fill="none">
+        <path d="M70 45C42 18 12 22 16 45c4 23 32 19 54 0Z" fill="#DCEAF3" stroke="#fff" stroke-width="2"/>
+        <path d="M70 45c28-27 58-23 54 0-4 23-32 19-54 0Z" fill="#91B8D1" stroke="#fff" stroke-width="2"/>
+        <path d="M62 52 44 82l14-6 12-21Z" fill="#DCEAF3"/><path d="M78 52l18 30-14-6-12-21Z" fill="#91B8D1"/>
+        <rect x="58" y="33" width="24" height="24" rx="6" fill="#B9CBD9" stroke="#fff" stroke-width="2"/><circle cx="70" cy="45" r="4" fill="#14304b"/>
+      </svg>
+    </div>
+    <div class="ribbon-band"><div class="ribbon-half left" id="ribbon-left"></div><div class="ribbon-half right" id="ribbon-right"></div></div>
+    <div class="card-doors" id="card-doors">
+      <div class="door left"><span class="door-motif">&#x1F54A;&#xFE0F;</span></div>
+      <div class="door right"><span class="door-motif">&#x1F54A;&#xFE0F;</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEED -->
+<main id="tiktok-feed" aria-label="Convite interativo">
+  <section class="slide hero" data-slide="0">
+    <span class="sparkle" style="top:12%;left:12%"></span>
+    <span class="sparkle" style="top:30%;right:14%;animation-delay:1s"></span>
+    <span class="sparkle" style="bottom:18%;left:20%;animation-delay:1.8s"></span>
+    <div class="hero-banner"><img id="hero-photo" src="" alt="Foto principal" /></div>
+    <p class="hero-sub reveal">Meu Santo Batizado</p>
+    <h2 class="hero-name foil reveal" id="hero-baby-name"></h2>
+    <span class="orn reveal">&#x2726;</span>
+    <p class="hero-date reveal" id="hero-datetime"></p>
+  </section>
+
+  <section class="slide blessing" data-slide="1">
+    <div class="inner">
+      <div class="heading reveal"><span class="orn">&#x1F54A;&#xFE0F;</span><h2>Um novo caminho de fé</h2></div>
+      <div class="card bless-grid reveal">
+        <div class="bless-photo arch"><img id="blessing-photo" src="" alt="Foto do bebê" /></div>
+        <div style="position:relative;z-index:1">
+          <p class="bless-text">Hoje, diante de Deus, inicia-se uma linda caminhada de fé, amor e proteção. Com o coração cheio de alegria, minha família deseja compartilhar este momento tão especial com pessoas queridas.</p>
+          <div class="verse">“Deixai vir a mim as criancinhas, porque delas é o Reino dos Céus.” — Mateus 19:14</div>
+          <p class="parents" id="parents-signature"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide countdown" data-slide="2">
+    <div class="inner">
+      <div class="heading reveal"><span class="orn">&#x2726;</span><h2>Contagem regressiva</h2></div>
+      <div class="date-banner reveal"><div class="weekday" id="countdown-weekday"></div><div class="full-date foil" id="countdown-full-date"></div></div>
+      <div id="countdown-container" class="reveal">
+        <div class="cd-grid">
+          <div class="count-card"><div class="count-num foil" id="cd-days">00</div><div class="count-label">Dias</div></div>
+          <div class="count-card"><div class="count-num foil" id="cd-hours">00</div><div class="count-label">Horas</div></div>
+          <div class="count-card"><div class="count-num foil" id="cd-minutes">00</div><div class="count-label">Minutos</div></div>
+          <div class="count-card"><div class="count-num foil" id="cd-seconds">00</div><div class="count-label">Segundos</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide location" data-slide="3">
+    <div class="inner">
+      <div class="heading reveal"><span class="orn">&#x26EA;</span><h2>Onde será a celebração?</h2></div>
+      <div class="card loc-card reveal">
+        <div class="church-photo"><img id="church-photo" src="" alt="Fotografia da igreja" /></div>
+        <div class="loc-info" style="position:relative;z-index:1">
+          <h3 id="church-name"></h3>
+          <p id="church-address"></p>
+          <p id="church-datetime" style="color:var(--deep);font-weight:600"></p>
+          <a id="maps-link" class="btn-gold" href="#" target="_blank" rel="noopener noreferrer">Ver no mapa</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide gallery" data-slide="4">
+    <div class="inner">
+      <div class="heading reveal"><span class="orn">&#x2726;</span><h2>Galeria de momentos</h2></div>
+      <div class="reveal">
+        <div class="track" id="carousel-track"></div>
+        <div class="controls">
+          <button class="c-btn" id="carousel-prev" type="button" aria-label="Foto anterior">‹</button>
+          <div class="dots" id="carousel-dots"></div>
+          <button class="c-btn" id="carousel-next" type="button" aria-label="Próxima foto">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide rsvp" data-slide="5">
+    <div class="inner">
+      <div class="heading reveal">
+        <span class="orn">&#x1F54A;&#xFE0F;</span><h2>Sua presença será uma bênção</h2>
+        <p class="lead">Será uma alegria compartilhar esse momento com você. Confirme sua presença para organizarmos tudo com carinho.</p>
+      </div>
+      <div class="card reveal">
+        <form id="rsvp-form" class="form">
+          <div class="field"><label for="guest-name">Nome do convidado</label>
+            <input id="guest-name" class="control" type="text" required placeholder="Ex.: Maria Clara Silva" /></div>
+          <div class="field"><span>Você vai?</span>
+            <div class="radios">
+              <label class="pill"><input type="radio" name="attendance" value="Sim" checked /> Sim, estarei presente</label>
+              <label class="pill"><input type="radio" name="attendance" value="Não" /> Não poderei ir</label>
+            </div></div>
+          <div class="field"><label for="guest-count">Quantidade de pessoas</label>
+            <select id="guest-count" class="control">
+              <option value="1">1 pessoa</option><option value="2">2 pessoas</option><option value="3">3 pessoas</option><option value="4">4 pessoas</option><option value="5">5 pessoas</option>
+            </select></div>
+          <div class="field"><label for="guest-message">Mensagem para a família (opcional)</label>
+            <textarea id="guest-message" class="control" rows="3" placeholder="Deixe uma bênção ou recadinho..."></textarea></div>
+          <button type="submit" class="btn-wa">Confirmar presença pelo WhatsApp</button>
+          <div id="rsvp-status" class="status" role="status"></div>
+        </form>
+      </div>
+      <footer class="reveal">
+        <span class="orn" style="color:var(--gold-l)">&#x1F54A;&#xFE0F;</span>
+        <p>Que Deus abençoe sua presença!</p>
+        <small id="footer-meta"></small>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<nav class="tiktok-progress" id="tiktok-progress" aria-label="Seções do convite"></nav>
+<div class="tiktok-arrows" id="tiktok-arrows">
+  <button class="arrow-btn" id="btn-prev-slide" type="button" aria-label="Seção anterior">↑</button>
+  <button class="arrow-btn" id="btn-next-slide" type="button" aria-label="Próxima seção">↓</button>
+</div>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="Fechar">✕</button>
+  <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Foto anterior">‹</button>
+  <img id="lb-img" src="" alt="Foto ampliada" />
+  <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Próxima foto">›</button>
+</div>
+
+<script>
+const CONFIG = {
+  nomeCrianca: "José Rafael",
+  dataEvento: "2026-12-26T10:30:00",
+  horario: "10h30",
+  nomeIgreja: "Igreja São Francisco Coreaú",
+  endereco: "Rua Exemplo, 123 - Centro, Cidade - UF",
+  pais: "Lucas & Mariana",
+  whatsapp: "5588994625094",
+  musicaLocal: "musica.mp3",
+  imagemAbertura: "abertura.png",
+  googleSheetsUrl: "",
+  fotos: {
+    abertura: "a1.png",
+    capa: "a1.png",
+    mensagem: "2.jpeg",
+    igreja: "https://images.unsplash.com/photo-1548625149-fc4a29cf7092?auto=format&fit=crop&w=1200&q=80",
+    galeria: [
+      "aa1.png",
+      "aa2.png",
+      "1.jpeg",
+      "https://images.unsplash.com/photo-1504151932400-72d4384f04b3?auto=format&fit=crop&w=1100&q=80"
+    ]
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+const dataObj = new Date(CONFIG.dataEvento);
+const valid = !isNaN(dataObj.getTime());
+const dataFmt = valid ? dataObj.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : CONFIG.dataEvento;
+const diaSemana = valid ? dataObj.toLocaleDateString("pt-BR",{weekday:"long"}) : "";
+
+["intro-baby-name","card-baby-name","hero-baby-name"].forEach(id => $(id).textContent = CONFIG.nomeCrianca);
+$("hero-datetime").textContent = `${dataFmt} • ${CONFIG.horario}`;
+$("countdown-weekday").textContent = diaSemana;
+$("countdown-full-date").textContent = `${dataFmt} • ${CONFIG.horario}`;
+$("parents-signature").textContent = `Com amor, ${CONFIG.pais}`;
+$("church-name").textContent = CONFIG.nomeIgreja;
+$("church-address").textContent = CONFIG.endereco;
+$("church-datetime").textContent = `${dataFmt} às ${CONFIG.horario}`;
+$("maps-link").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONFIG.endereco)}`;
+$("footer-meta").textContent = `${CONFIG.nomeCrianca} • ${dataFmt} às ${CONFIG.horario}`;
+document.querySelectorAll(".intro-img").forEach(i => i.src = CONFIG.imagemAbertura);
+$("hero-photo").src = CONFIG.fotos.capa;
+$("blessing-photo").src = CONFIG.fotos.mensagem;
+$("church-photo").src = CONFIG.fotos.igreja;
+
+// Partículas
+const pl = $("particles-layer");
+for (let i = 0; i < 22; i++) {
+  const p = document.createElement("span"), s = 3 + Math.random() * 5;
+  p.className = "gold-particle";
+  p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*7}s`;
+  pl.appendChild(p);
+}
+
+// Música
+const audio = $("local-audio"), musicBtn = $("music-toggle");
+audio.src = CONFIG.musicaLocal; audio.volume = .35;
+let isPlaying = false;
+async function playAudio() {
+  try { await audio.play(); isPlaying = true; musicBtn.classList.add("ready","is-playing"); }
+  catch (_) { isPlaying = false; musicBtn.classList.add("ready"); musicBtn.classList.remove("is-playing"); }
+}
+musicBtn.addEventListener("click", async () => {
+  if (isPlaying) { audio.pause(); isPlaying = false; musicBtn.classList.remove("is-playing"); }
+  else await playAudio();
+});
+audio.addEventListener("error", () => { isPlaying = false; musicBtn.classList.remove("is-playing"); });
+
+// Abertura
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const feed = $("tiktok-feed"), progressNav = $("tiktok-progress"), arrowsNav = $("tiktok-arrows");
+function burst(card) {
+  for (let i = 0; i < 14; i++) {
+    const sp = document.createElement("span"), a = (i / 14) * Math.PI * 2, d = 70 + Math.random() * 70;
+    sp.className = "spark"; card.appendChild(sp);
+    sp.animate([
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: `translate(${Math.cos(a)*d}px,${Math.sin(a)*d - 30}px) scale(.2)`, opacity: 0 }
+    ], { duration: 1100 + Math.random() * 400, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" })
+      .onfinish = () => sp.remove();
+  }
+}
+$("btn-open-invite").addEventListener("click", async (e) => {
+  e.currentTarget.disabled = true;
+  playAudio();
+  const intro = $("intro-screen"), stage = $("card-stage"), card = $("twin-card");
+  // a luz da cruz dissolve a imagem e revela o cartão por baixo
+  stage.classList.add("active");
+  requestAnimationFrame(() => card.classList.add("visible"));
+  intro.classList.add("dissolve");
+  await wait(2200);
+  intro.classList.add("is-hidden");
+  // o cartão se abre
+  $("ribbon-bow").classList.add("untie");
+  burst(card);
+  await wait(500);
+  $("ribbon-left").classList.add("slide-out");
+  $("ribbon-right").classList.add("slide-out");
+  await wait(1200);
+  $("card-doors").classList.add("open");
+  await wait(2000);
+  // o cartão some suavemente, revelando a capa
+  feed.classList.add("active"); progressNav.classList.add("active"); arrowsNav.classList.add("active");
+  musicBtn.classList.add("ready");
+  window.scrollTo(0, 0);
+  stage.classList.add("out");
+  await wait(1900);
+  stage.classList.remove("active");
+});
+
+// Contagem
+const cd = { d: $("cd-days"), h: $("cd-hours"), m: $("cd-minutes"), s: $("cd-seconds") };
+function bump(el, v) {
+  if (el.textContent !== v) { el.textContent = v; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+}
+function tick() {
+  const diff = new Date(CONFIG.dataEvento).getTime() - Date.now();
+  if (isNaN(diff)) return;
+  if (diff <= 0) { $("countdown-container").innerHTML = '<div class="cd-done">Hoje é o grande dia! Que Deus abençoe este momento.</div>'; return; }
+  const pad = (n) => String(Math.floor(n)).padStart(2, "0");
+  bump(cd.d, pad(diff / 86400000)); bump(cd.h, pad((diff / 3600000) % 24));
+  bump(cd.m, pad((diff / 60000) % 60)); bump(cd.s, pad((diff / 1000) % 60));
+}
+tick(); setInterval(tick, 1000);
+
+// Galeria
+const track = $("carousel-track"), dotsBox = $("carousel-dots"), fotos = CONFIG.fotos.galeria;
+let cur = 0;
+fotos.forEach((src, i) => {
+  const s = document.createElement("div");
+  s.className = "g-slide";
+  s.innerHTML = `<img src="${src}" alt="Momento ${i+1} de ${CONFIG.nomeCrianca}" loading="lazy" />`;
+  s.addEventListener("click", () => openLb(i));
+  track.appendChild(s);
+  const d = document.createElement("button");
+  d.className = "dot" + (i === 0 ? " active" : ""); d.type = "button";
+  d.setAttribute("aria-label", `Foto ${i+1}`);
+  d.addEventListener("click", () => goTo(i));
+  dotsBox.appendChild(d);
+});
+function goTo(i) {
+  cur = (i + fotos.length) % fotos.length;
+  track.children[cur].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  dotsBox.querySelectorAll(".dot").forEach((d, k) => d.classList.toggle("active", k === cur));
+}
+$("carousel-prev").addEventListener("click", () => goTo(cur - 1));
+$("carousel-next").addEventListener("click", () => goTo(cur + 1));
+
+const lb = $("lightbox");
+function openLb(i) { cur = (i + fotos.length) % fotos.length; $("lb-img").src = fotos[cur]; lb.classList.add("open"); }
+$("lb-close").addEventListener("click", () => lb.classList.remove("open"));
+$("lb-prev").addEventListener("click", () => openLb(cur - 1));
+$("lb-next").addEventListener("click", () => openLb(cur + 1));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+// Navegação por seções
+const slides = [...document.querySelectorAll(".slide")];
+let active = 0;
+slides.forEach((_, i) => {
+  const d = document.createElement("button");
+  d.className = "tiktok-dot" + (i === 0 ? " active" : ""); d.type = "button";
+  d.setAttribute("aria-label", `Ir para seção ${i+1}`);
+  d.addEventListener("click", () => goSlide(i));
+  progressNav.appendChild(d);
+});
+function goSlide(i) { slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: "smooth", block: "start" }); }
+$("btn-prev-slide").addEventListener("click", () => goSlide(active - 1));
+$("btn-next-slide").addEventListener("click", () => goSlide(active + 1));
+
+const rev = new IntersectionObserver((es) => es.forEach(e => e.isIntersecting && e.target.classList.add("is-visible")), { threshold: .14 });
+document.querySelectorAll(".reveal").forEach(el => rev.observe(el));
+const sl = new IntersectionObserver((es) => es.forEach(e => {
+  if (e.isIntersecting) {
+    active = Number(e.target.dataset.slide);
+    document.querySelectorAll(".tiktok-dot").forEach((d, i) => d.classList.toggle("active", i === active));
+  }
+}), { threshold: .45 });
+slides.forEach(s => sl.observe(s));
+
+// RSVP
+$("rsvp-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nome = $("guest-name").value.trim();
+  const presenca = document.querySelector('input[name="attendance"]:checked').value;
+  const quantidade = $("guest-count").value;
+  const mensagem = $("guest-message").value.trim();
+  if (!nome) return;
+  if (CONFIG.googleSheetsUrl) {
+    try {
+      await fetch(CONFIG.googleSheetsUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, presenca, quantidade, mensagem, dataConfirmacao: new Date().toISOString() }) });
+    } catch (_) {}
+  }
+  // emojis e acentos em código Unicode: não quebram mesmo se o arquivo for salvo em outra codificação
+  const E = { pessoa: "\u{1F464}", grupo: "\u{1F465}", ok: "\u2705", nao: "\u274C", msg: "\u{1F4AC}" };
+  const confirmado = presenca === "Sim";
+  const texto = [
+    `*CONFIRMA\u00C7\u00C3O - BATIZADO DE ${CONFIG.nomeCrianca.toUpperCase()}*`,
+    "",
+    `${E.pessoa} *Nome:* ${nome}`,
+    "",
+    confirmado ? `${E.ok} *Presen\u00E7a:* Confirmada` : `${E.nao} *Presen\u00E7a:* N\u00E3o poderei comparecer`,
+    ...(confirmado ? ["", `${E.grupo} *Quantidade de Pessoas:* ${quantidade}`] : []),
+    ...(mensagem ? ["", `${E.msg} *Mensagem:* ${mensagem}`] : [])
+  ].join("\n");
+  $("rsvp-status").textContent = "Abrindo o WhatsApp...";
+  window.open(`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+});
+</script>
+</body>
+</html>
